@@ -1,0 +1,196 @@
+/**
+ * ==========================================================================
+ * DESIGN TOKENS - SMFR (Sistema de Monitoreo de Fluorescencia Residual)
+ * Proyecto de Tesis: Prototipo Optoelectrónico y Metrología Biomédica
+ * Archivo: tokens.css
+ * Versión: v0.5.0
+ * ==========================================================================
+ */
+
+:root {
+  /* ------------------------------------------------------------------------
+   * 1. PALETA DE COLORES BASE Y SEMÁNTICA (Metrología Biomédica)
+   * ------------------------------------------------------------------------ */
+
+  /* Colores Primarios e Institucionales */
+  --color-primary: #302449;            /* rgb(30, 41, 59) - Base estructural, header, títulos principales */
+  --color-primary-hover: #251939;      /* rgb(15, 23, 42) - Hover botones primarios y encabezados oscuros */
+  --color-primary-rgb: 30, 41, 59;
+
+  /* Instrumental y Control Óptico (Teal) */
+  --color-secondary: #7650bb;          /* rgb(14, 116, 144) - Teal instrumental, paso activo, cámara, foco */
+  --color-secondary-hover: #57368e;    /* rgb(21, 94, 117) - Hover en acentos secundarios */
+  --color-secondary-rgb: 14, 116, 144;
+
+  /* Canal Analítico y ROI (Cyan) */
+  --color-accent: #9163cf;             /* rgb(2, 132, 199) - Cyan óptico, ROI, badges y datos analíticos */
+  --color-accent-light: #baa0eb;       /* rgb(56, 189, 248) - Retícula de mira, punto central de sensor */
+  --color-accent-rgb: 2, 132, 199;
+
+  /* Superficies y Fondos */
+  --color-background: #faf8fe;         /* rgb(248, 250, 252) - Fondo general de pantalla */
+  --color-surface: #ffffff;            /* rgb(255, 255, 255) - Tarjetas, paneles de datos, modales */
+  --color-surface-subtle: #f5f0fb;     /* rgb(241, 245, 249) - Fondos de inputs, visores neutros, celdas */
+  --color-surface-highlight: #f3eafe;  /* rgb(239, 244, 255) - Contenedores seleccionados / activos */
+
+  /* Bordes y Separadores */
+  --color-border: #e9e0f2;             /* rgb(226, 232, 240) - Bordes estándar de tarjetas y divisores */
+  --color-border-subtle: #d9cbe7;      /* rgb(203, 213, 225) - Bordes de inputs, checkboxes y tablas */
+  --color-border-focus: #7650bb;       /* rgb(14, 116, 144) - Borde activo en focus accesible */
+
+  /* Tipografía y Textos */
+  --color-text-primary: #251939;       /* rgb(15, 23, 42) - Títulos, cifras métricas, texto destacado */
+  --color-text-secondary: #716780;     /* rgb(100, 116, 139) - Subtítulos, metadatos, leyendas descriptivas */
+  --color-text-muted: #988ca9;         /* rgb(148, 163, 184) - Placeholders, pasos inactivos, marcas */
+  --color-text-inverse: #ffffff;       /* rgb(255, 255, 255) - Texto sobre fondos oscuros */
+
+  /* Estados de Hardware y Pipeline (Exclusivos de instrumentación, no evaluativos) */
+  --color-status-info: #9163cf;        /* rgb(2, 132, 199) - Info de protocolo y trazabilidad */
+  --color-status-info-bg: #f0f9ff;     /* rgb(240, 249, 255) */
+  --color-status-info-border: #bfdbfe;
+
+  --color-status-success: #059669;     /* rgb(5, 150, 105) - Operación técnica completada / dispositivo disponible */
+  --color-status-success-bg: #ecfdf5;  /* rgb(236, 253, 245) */
+  --color-status-success-border: #a7f3d0;
+
+  --color-status-warning: #d97706;     /* rgb(217, 119, 6) - Advertencia técnica real */
+  --color-status-warning-bg: #fffbeb;  /* rgb(255, 251, 235) */
+  --color-status-warning-border: #fde68a;
+
+  --color-status-error: #dc2626;       /* rgb(220, 38, 38) - Error de archivo, comunicación, procesamiento o persistencia */
+  --color-status-error-bg: #fef2f2;    /* rgb(254, 242, 242) */
+  --color-status-error-border: #fecaca;
+
+  /* Componentes Específicos */
+  --color-nav-bg: #ffffff;
+  --color-nav-border: #e9e0f2;
+  --color-nav-item: #716780;
+  --color-nav-item-active: #7650bb;
+
+  --color-header-bg: #302449;
+  --color-header-text: #ffffff;
+  --color-header-subtitle: #988ca9;
+
+  --color-osd-bg: rgba(15, 23, 42, 0.85);
+  --color-osd-border: rgba(255, 255, 255, 0.15);
+  --color-osd-text: #ffffff;
+
+  /* ------------------------------------------------------------------------
+   * 2. TIPOGRAFÍA
+   * ------------------------------------------------------------------------ */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Tamaños de Fuente */
+  --font-size-display: 2rem;           /* 32px - FR (%) prominente */
+  --font-size-title-lg: 1.25rem;       /* 20px - Títulos de pantalla */
+  --font-size-title-md: 1.125rem;      /* 18px - Encabezados de tarjetas */
+  --font-size-title-sm: 1rem;          /* 16px - Subtítulos */
+  --font-size-body: 0.875rem;          /* 14px - Texto base, inputs, radio labels */
+  --font-size-caption: 0.75rem;        /* 12px - Metadatos, notas metrológicas, th */
+  --font-size-telemetry: 0.6875rem;    /* 11px - Datos técnicos (Technical) */
+
+  /* Pesos de Fuente */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line Heights */
+  --line-height-tight: 1.15;
+  --line-height-snug: 1.3;
+  --line-height-normal: 1.5;
+
+  /* ------------------------------------------------------------------------
+   * 3. ESPACIADO (Grid Base 4px)
+   * ------------------------------------------------------------------------ */
+  --space-0-5: 0.125rem;  /* 2px */
+  --space-1: 0.25rem;     /* 4px */
+  --space-2: 0.5rem;      /* 8px */
+  --space-3: 0.75rem;     /* 12px */
+  --space-4: 1rem;        /* 16px */
+  --space-5: 1.25rem;     /* 20px */
+  --space-6: 1.5rem;      /* 24px */
+  --space-8: 2rem;        /* 32px */
+  --space-10: 2.5rem;     /* 40px */
+  --space-12: 3rem;       /* 48px */
+
+  /* ------------------------------------------------------------------------
+   * 4. RADIOS DE BORDE (Border Radius)
+   * ------------------------------------------------------------------------ */
+  --radius-none: 0px;
+  --radius-xs: 3px;       /* Micro badges técnicos */
+  --radius-sm: 4px;       /* Botones secundarios, selector de canales, chips */
+  --radius-md: 6px;       /* Inputs, tarjetas pequeñas, botones estándar */
+  --radius-lg: 8px;       /* Tarjetas contenedoras, visores OSD */
+  --radius-xl: 12px;      /* Banners de advertencia, tarjetas modulares */
+  --radius-full: 9999px;  /* Indicadores de paso (stepper), badges circulares */
+
+  /* ------------------------------------------------------------------------
+   * 5. SOMBRAS Y PROFUNDIDAD (Box Shadows)
+   * ------------------------------------------------------------------------ */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.09), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-focus: 0 0 0 3px rgba(14, 116, 144, 0.20);
+
+  /* ------------------------------------------------------------------------
+   * 6. ESTILOS DE COMPONENTES REUTILIZABLES
+   * ------------------------------------------------------------------------ */
+
+  /* Botón Principal (.btn-primary) */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-hover-bg: var(--color-primary-hover);
+  --btn-primary-text: var(--color-text-inverse);
+  --btn-primary-radius: var(--radius-md);
+  --btn-primary-height: 44px;
+
+  /* Botón Secundario (.btn-secondary) */
+  --btn-secondary-bg: var(--color-surface);
+  --btn-secondary-hover-bg: var(--color-surface-subtle);
+  --btn-secondary-text: var(--color-primary);
+  --btn-secondary-border: var(--color-border-subtle);
+  --btn-secondary-radius: var(--radius-md);
+
+  /* Botón Instrumental (.btn-instrumental) */
+  --btn-instrumental-bg: var(--color-surface-highlight);
+  --btn-instrumental-hover-bg: #dbeafe;
+  --btn-instrumental-text: var(--color-primary);
+  --btn-instrumental-border: #bfdbfe;
+  --btn-instrumental-radius: var(--radius-md);
+
+  /* Inputs de Formulario (.form-input, .form-select) */
+  --input-bg: var(--color-surface-subtle);
+  --input-border: var(--color-border);
+  --input-text: var(--color-text-primary);
+  --input-height: 42px;
+  --input-radius: var(--radius-md);
+  --input-focus-border: var(--color-secondary);
+  --input-focus-shadow: var(--shadow-focus);
+
+  /* Tarjetas (.card) */
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-4);
+  --card-shadow: var(--shadow-sm);
+
+  /* Tarjeta Activa / Seleccionada (.card-selected) */
+  --card-selected-bg: var(--color-surface-highlight);
+  --card-selected-border: var(--color-accent);
+
+  /* Tablas (.data-table) */
+  --th-bg: var(--color-background);
+  --th-text: var(--color-text-secondary);
+  --th-border: var(--color-border);
+  --td-border: var(--color-surface-subtle);
+  --td-hover-bg: var(--color-background);
+
+  /* Stepper Guiado (.stepper) */
+  --stepper-completed: var(--color-text-primary);
+  --stepper-active: var(--color-secondary);
+  --stepper-pending: var(--color-border);
+  --stepper-pending-text: var(--color-text-muted);
+}

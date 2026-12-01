@@ -1,0 +1,31 @@
+FELIA - SOLUCION AL ERROR 404 AL GUARDAR BORRADORES
+
+IMPORTANTE: esta edición usa puertos DISTINTOS de la instalación anterior.
+Backend:  http://127.0.0.1:8011
+Frontend: http://127.0.0.1:5174
+
+1. DESCOMPRIME TODO EL ZIP en una carpeta NUEVA (no ejecutes los BAT dentro del ZIP).
+2. Haz doble clic en INICIAR_BACKEND_FELIA.bat.
+   No cierres esa ventana. Si dice "No module named uvicorn", abre una terminal
+   dentro de backend y ejecuta: py -m pip install -r requirements.txt
+   Luego vuelve a abrir INICIAR_BACKEND_FELIA.bat.
+3. En tu navegador entra en http://127.0.0.1:8011/api/drafts
+   Debe aparecer [] o un listado JSON, NO {"detail":"Not Found"}.
+4. Haz doble clic en INICIAR_FRONTEND_FELIA.bat, mantenlo abierto.
+5. Usa SOLO http://127.0.0.1:5174 (no el 5173 que usabas antes).
+6. Abre Mis borradores y prueba Guardar borrador.
+
+SI APARECE 404 EN 8011:
+Abre http://127.0.0.1:8011/docs y busca GET /api/drafts, POST /api/drafts.
+Si no aparecen, el proceso que corre en 8011 no proviene de esta carpeta.
+Si aparece un error de puerto ocupado en la terminal, cierra el proceso
+que usa 8011; no confundas este puerto con el 8000.
+
+DATOS: no borres tu antigua carpeta data. Esta versión nueva usará una
+carpeta data propia; para migrar registros se debe copiar de forma segura
+con el programa cerrado y hacer copia de respaldo antes.
+
+COMPROBACION TECNICA:
+El backend incluye GET/POST /api/drafts. El frontend usa la ruta relativa
+/api mediante un proxy Vite a 127.0.0.1:8011. Esta modificación evita que
+las instancias antiguas de 8000/5173 interfieran con la prueba.
