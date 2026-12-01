@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import device, health, processing, reports, report_actual, evaluations_actual, drafts
+from app.api.routes import device, health, processing, reports, report_actual, evaluations_actual, drafts, gallery
 from app.config.settings import get_settings
 
 
@@ -27,6 +27,7 @@ def create_app() -> FastAPI:
     application.include_router(processing.router, prefix=settings.api_prefix)
     application.include_router(evaluations_actual.router, prefix=settings.api_prefix)
     application.include_router(drafts.router, prefix=settings.api_prefix)
+    application.include_router(gallery.router, prefix=settings.api_prefix)
 
     return application
 

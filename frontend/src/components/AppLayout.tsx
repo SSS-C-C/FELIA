@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard" },
   { to: "/nueva-evaluacion", label: "Nueva evaluación" },
+  { to: "/galeria", label: "Galería" },
   { to: "/borradores", label: "Mis borradores" },
   { to: "/historial", label: "Historial" },
   { to: "/reportes", label: "Reportes" },

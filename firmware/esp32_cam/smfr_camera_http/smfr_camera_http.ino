@@ -65,6 +65,40 @@ void handleStatus() {
 }
 
 
+void handleSettings() {
+  sensor_t* s = esp_camera_sensor_get();
+  if (!s) {
+    server.send(500, "application/json", "{\"error\":\"sensor unavailable\"}");
+    return;
+  }
+
+  bool lock = server.hasArg("lock") ? (server.arg("lock").toInt() != 0) : true;
+  int aecValue = server.hasArg("aec_value") ? constrain(server.arg("aec_value").toInt(), 0, 1200) : 300;
+  int agcGain = server.hasArg("agc_gain") ? constrain(server.arg("agc_gain").toInt(), 0, 30) : 4;
+
+  if (lock) {
+    s->set_exposure_ctrl(s, 0);
+    s->set_aec2(s, 0);
+    s->set_gain_ctrl(s, 0);
+    s->set_aec_value(s, aecValue);
+    s->set_agc_gain(s, agcGain);
+  } else {
+    s->set_exposure_ctrl(s, 1);
+    s->set_gain_ctrl(s, 1);
+  }
+
+  String body =
+    String("{\"ok\":true,")
+    + "\"lock_exposure\":" + (lock ? "true" : "false") + ","
+    + "\"aec_value\":" + String(aecValue) + ","
+    + "\"agc_gain\":" + String(agcGain)
+    + "}";
+
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", body);
+}
+
+
 // ============================================================
 // CAPTURA
 // ============================================================
@@ -250,6 +284,11 @@ if (psramFound()) {
     "/capture",
     HTTP_GET,
     handleCapture);
+
+  server.on(
+    "/settings",
+    HTTP_GET,
+    handleSettings);
 
   server.begin();
 

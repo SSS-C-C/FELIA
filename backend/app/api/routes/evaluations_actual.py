@@ -22,6 +22,24 @@ def _paths():
     return base, get_settings().database_path
 
 
+def _use_postgres() -> bool:
+    url = get_settings().database_url
+    return bool(url and url.strip().startswith(("postgres://", "postgresql://")))
+
+
+def _pg_connect():
+    import psycopg
+    from psycopg.rows import dict_row
+
+    conn = psycopg.connect(get_settings().database_url, row_factory=dict_row)
+    conn.execute('''CREATE TABLE IF NOT EXISTS saved_evaluations (
+      id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      establishment TEXT NOT NULL, area TEXT NOT NULL, surface TEXT NOT NULL,
+      fr_before DOUBLE PRECISION NOT NULL, fr_after DOUBLE PRECISION NOT NULL,
+      reduction DOUBLE PRECISION, metadata_json JSONB NOT NULL)''')
+    return conn
+
+
 def _db():
     _, path = _paths()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -32,6 +50,17 @@ def _db():
       area TEXT NOT NULL, surface TEXT NOT NULL, fr_before REAL NOT NULL,
       fr_after REAL NOT NULL, reduction REAL, metadata_json TEXT NOT NULL)''')
     return db
+
+
+def _serialize_row(row: dict) -> dict:
+    created = row.get('created_at')
+    if hasattr(created, 'isoformat'):
+        row['created_at'] = created.isoformat()
+    return row
+
+
+def _parse_metadata(raw) -> dict:
+    return raw if isinstance(raw, dict) else json.loads(raw)
 
 
 def _decode(value: str) -> bytes:
@@ -69,13 +98,23 @@ def save_evaluation(data: ReportRequest):
                 del payload[stage][key]
         payload['images'] = images
         created = datetime.now(timezone.utc).isoformat()
-        with _db() as db:
-            db.execute('''INSERT INTO saved_evaluations
-                (id, created_at, establishment, area, surface, fr_before, fr_after, reduction, metadata_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-                (record_id, created, data.establishment, data.area, data.surface,
-                 data.before.fr_percent, data.after.fr_percent,
-                 data.reduction_percent, json.dumps(payload, ensure_ascii=False)))
+        metadata_str = json.dumps(payload, ensure_ascii=False)
+        if _use_postgres():
+            with _pg_connect() as db:
+                db.execute('''INSERT INTO saved_evaluations
+                    (id, created_at, establishment, area, surface, fr_before, fr_after, reduction, metadata_json)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)''',
+                    (record_id, created, data.establishment, data.area, data.surface,
+                     data.before.fr_percent, data.after.fr_percent,
+                     data.reduction_percent, metadata_str))
+        else:
+            with _db() as db:
+                db.execute('''INSERT INTO saved_evaluations
+                    (id, created_at, establishment, area, surface, fr_before, fr_after, reduction, metadata_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                    (record_id, created, data.establishment, data.area, data.surface,
+                     data.before.fr_percent, data.after.fr_percent,
+                     data.reduction_percent, metadata_str))
     except Exception:
         import shutil
         shutil.rmtree(folder, ignore_errors=True)
@@ -85,6 +124,12 @@ def save_evaluation(data: ReportRequest):
 
 @router.get('')
 def list_evaluations():
+    if _use_postgres():
+        with _pg_connect() as db:
+            records = db.execute('''SELECT id, created_at, establishment, area, surface,
+                     fr_before, fr_after, reduction FROM saved_evaluations
+                     ORDER BY created_at DESC''').fetchall()
+        return [_serialize_row(dict(r)) for r in records]
     with _db() as db:
         records = db.execute('''SELECT id, created_at, establishment, area, surface,
                  fr_before, fr_after, reduction FROM saved_evaluations
@@ -92,18 +137,28 @@ def list_evaluations():
     return [dict(r) for r in records]
 
 
+def _validate_id(record_id: str) -> None:
+    if len(record_id) != 32 or any(c not in '0123456789abcdef' for c in record_id):
+        raise HTTPException(422, 'Identificador de evaluación inválido')
+
+
 def _record(record_id: str):
-    with _db() as db:
-        record = db.execute('SELECT * FROM saved_evaluations WHERE id=?', (record_id,)).fetchone()
+    _validate_id(record_id)
+    if _use_postgres():
+        with _pg_connect() as db:
+            record = db.execute('SELECT * FROM saved_evaluations WHERE id=%s', (record_id,)).fetchone()
+    else:
+        with _db() as db:
+            record = db.execute('SELECT * FROM saved_evaluations WHERE id=?', (record_id,)).fetchone()
     if record is None:
         raise HTTPException(404, 'Evaluación no encontrada')
-    return dict(record)
+    return _serialize_row(dict(record))
 
 
 @router.get('/{record_id}')
 def get_evaluation(record_id: str):
     row = _record(record_id)
-    payload = json.loads(row.pop('metadata_json'))
+    payload = _parse_metadata(row.pop('metadata_json'))
     return {**row, 'data': payload,
             'image_urls': {key: f'/api/evaluations/{record_id}/images/{key}'
                            for key in payload['images']}}
@@ -112,7 +167,7 @@ def get_evaluation(record_id: str):
 @router.get('/{record_id}/images/{image_key}')
 def get_image(record_id: str, image_key: str):
     row = _record(record_id)
-    payload = json.loads(row['metadata_json'])
+    payload = _parse_metadata(row['metadata_json'])
     filename = payload['images'].get(image_key)
     if not filename:
         raise HTTPException(404, 'Imagen no encontrada')
@@ -126,7 +181,7 @@ def get_image(record_id: str, image_key: str):
 @router.get('/{record_id}/pdf')
 def saved_pdf(record_id: str):
     row = _record(record_id)
-    payload = json.loads(row['metadata_json'])
+    payload = _parse_metadata(row['metadata_json'])
     base, _ = _paths()
     for stage in ('before', 'after'):
         for key in ('original', 'mask_png', 'overlay_png'):
@@ -144,8 +199,12 @@ def delete_evaluation(record_id: str):
     """Borra un registro y sus evidencias locales, tras confirmación en la interfaz."""
     import shutil
     _record(record_id)
-    with _db() as db:
-        db.execute('DELETE FROM saved_evaluations WHERE id=?', (record_id,))
+    if _use_postgres():
+        with _pg_connect() as db:
+            db.execute('DELETE FROM saved_evaluations WHERE id=%s', (record_id,))
+    else:
+        with _db() as db:
+            db.execute('DELETE FROM saved_evaluations WHERE id=?', (record_id,))
     base, _ = _paths()
     shutil.rmtree(base / record_id, ignore_errors=True)
     return None

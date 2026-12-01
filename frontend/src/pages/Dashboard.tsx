@@ -65,6 +65,7 @@ export default function Dashboard(){
     <h2>Accesos rápidos</h2>
     <div className="action-grid">
       <Link className="btn btn-secondary" to="/nueva-evaluacion">Realizar nueva evaluación</Link>
+      <Link className="btn btn-secondary" to="/galeria">Abrir galería de muestras</Link>
       <Link className="btn btn-secondary" to="/borradores">Abrir mis borradores</Link>
       <Link className="btn btn-secondary" to="/historial">Consultar historial</Link>
       <Link className="btn btn-secondary" to="/reportes">Consultar reportes</Link>

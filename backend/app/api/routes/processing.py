@@ -43,7 +43,7 @@ def preview(req: ProcessRequest) -> dict:
     if req.color_space not in {"GRAY", "RGB"}:
         raise HTTPException(422, "Selecciona explícitamente GRAY o RGB")
     if req.roi_method not in {"WHOLE_IMAGE", "CIRCLE", "RECTANGLE"}:
-        raise HTTPException(422, "Selecciona WHOLE_IMAGE o CIRCLE")
+        raise HTTPException(422, "Selecciona WHOLE_IMAGE, CIRCLE o RECTANGLE")
     if req.color_space == "GRAY" and req.channel is not None:
         raise HTTPException(422, "GRAY no admite canal")
     if req.color_space == "RGB" and req.channel not in (0, 1, 2):

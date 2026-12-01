@@ -45,9 +45,9 @@
   --color-text-inverse: #ffffff;       /* rgb(255, 255, 255) - Texto sobre fondos oscuros */
 
   /* Estados de Hardware y Pipeline (Exclusivos de instrumentación, no evaluativos) */
-  --color-status-info: #9163cf;        /* rgb(2, 132, 199) - Info de protocolo y trazabilidad */
-  --color-status-info-bg: #f0f9ff;     /* rgb(240, 249, 255) */
-  --color-status-info-border: #bfdbfe;
+  --color-status-info: #6d48a8;        /* Info de protocolo y trazabilidad en morado FELIA */
+  --color-status-info-bg: #f4effb;
+  --color-status-info-border: #d9cbe7;
 
   --color-status-success: #059669;     /* rgb(5, 150, 105) - Operación técnica completada / dispositivo disponible */
   --color-status-success-bg: #ecfdf5;  /* rgb(236, 253, 245) */
@@ -78,8 +78,8 @@
   /* ------------------------------------------------------------------------
    * 2. TIPOGRAFÍA
    * ------------------------------------------------------------------------ */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Tamaños de Fuente */
   --font-size-display: 2rem;           /* 32px - FR (%) prominente */

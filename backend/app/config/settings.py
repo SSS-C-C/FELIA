@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # Configuración técnica de adquisición. Vacía por defecto: no se inventa IP física.
     esp32_host: str | None = None
     esp32_capture_endpoint: str = "/capture"
+    database_url: str | None = None
 
     project_root: Path = PROJECT_ROOT
     data_dir: Path = PROJECT_ROOT / "data"
@@ -34,6 +35,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
     ]
 
     def data_directories(self) -> list[Path]:
